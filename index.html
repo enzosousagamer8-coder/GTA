@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Vice City Mobile</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101827;font-family:Arial;touch-action:none}#game{width:100%;height:100%;display:block}
+#hud{position:fixed;inset:0;pointer-events:none;color:white;text-shadow:0 2px 4px #000}#brand{position:absolute;top:14px;left:14px;font-weight:900;font-size:18px}
+#mission{position:absolute;top:44px;left:14px;background:#101827cc;padding:9px 12px;border-left:4px solid #ffca55;border-radius:5px;font-size:12px;max-width:230px}
+#stats{position:absolute;right:14px;top:14px;background:#101827bb;padding:8px 11px;border-radius:8px;font-size:12px;text-align:right}
+#hint{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#101827bb;padding:7px 10px;border-radius:20px;font-size:11px;white-space:nowrap}
+#controls{position:fixed;inset:0;pointer-events:none}#stick{position:absolute;left:22px;bottom:24px;width:120px;height:120px;border-radius:50%;background:#ffffff25;border:2px solid #ffffff55;pointer-events:auto;touch-action:none}
+#nub{position:absolute;width:48px;height:48px;left:34px;top:34px;border-radius:50%;background:#ffffffaa;border:2px solid white}
+.btn{position:absolute;right:22px;bottom:28px;width:68px;height:68px;border-radius:50%;border:2px solid #fff9;background:#18263dcc;color:white;font-weight:bold;pointer-events:auto;touch-action:none}
+#action{right:100px;bottom:105px;width:58px;height:58px;background:#c94c48dd}#carbtn{right:22px;bottom:112px;width:58px;height:58px;background:#247cbbdd}
+#toast{position:absolute;left:50%;bottom:165px;transform:translateX(-50%);background:#101827dd;padding:9px 13px;border-radius:8px;font-size:12px;display:none}
+@media(min-width:800px){#stick{width:140px;height:140px}#nub{left:44px;top:44px}.btn{width:76px;height:76px}}
+</style></head><body>
+<canvas id="game"></canvas><div id="hud"><div id="brand">VICE CITY <span style="color:#ffca55">MOBILE</span></div>
+<div id="mission">MISSÃO: encontre o marcador dourado e explore a cidade.</div><div id="stats">DINHEIRO: $2.500<br>VELOCIDADE: <span id="speed">0</span> km/h</div>
+<div id="hint">Explore • Dirija • Descubra</div><div id="toast"></div></div>
+<div id="controls"><div id="stick"><div id="nub"></div></div><button class="btn" id="action">AÇÃO</button><button class="btn" id="carbtn">CARRO</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{const canvas=document.querySelector('#game');if(!window.THREE){document.querySelector('#mission').textContent='Este protótipo precisa de internet para carregar o motor 3D.';return;}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x87b9d5);scene.fog=new THREE.Fog(0x87b9d5,45,150);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,250);const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);
+scene.add(new THREE.HemisphereLight(0xffffff,0x536078,2));const sun=new THREE.DirectionalLight(0xffffff,1.5);sun.position.set(-30,60,20);scene.add(sun);
+const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.85});const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),mat(0x5d9b61));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;scene.add(ground);
+function road(x,z,w,d){let m=new THREE.Mesh(new THREE.BoxGeometry(w,.08,d),mat(0x343b46));m.position.set(x,0,z);scene.add(m)}
+for(let i=-4;i<=4;i++){road(i*22,0,8,210);road(0,i*22,210,8);for(let k=-4;k<=4;k++){let x=i*22,z=k*22;if(Math.abs(x)<12||Math.abs(z)<12)continue;let h=5+Math.random()*19,sx=7+Math.random()*7,sz=7+Math.random()*7;
+let b=new THREE.Mesh(new THREE.BoxGeometry(sx,h,sz),mat([0xd9a47c,0xd5d2c5,0x91b7bd,0xc98f8c,0xb6bd91][Math.floor(Math.random()*5)]));b.position.set(x+(Math.random()-.5)*3,h/2,z+(Math.random()-.5)*3);scene.add(b);
+let roof=new THREE.Mesh(new THREE.BoxGeometry(sx+.15,.35,sz+.15),mat(0x555965));roof.position.set(b.position.x,h+.15,b.position.z);scene.add(roof)}}
+for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){let x=i*22,z=j*22;if(Math.abs(x)<12||Math.abs(z)<12)continue;for(let n=0;n<3;n++){let t=new THREE.Mesh(new THREE.CylinderGeometry(.18,.3,2.6,7),mat(0x76523b));t.position.set(x-5+n*4,1.3,z-5);scene.add(t);let crown=new THREE.Mesh(new THREE.SphereGeometry(1.5,8,7),mat(0x26834e));crown.position.set(t.position.x,3.1,t.position.z);scene.add(crown)}}
+for(let i=-4;i<=4;i++)for(let z=-90;z<=90;z+=22){let pole=new THREE.Mesh(new THREE.CylinderGeometry(.08,.1,4,6),mat(0x444955));pole.position.set(i*22+5,2,z);scene.add(pole);let bulb=new THREE.Mesh(new THREE.SphereGeometry(.25,8,8),mat(0xffe6a0));bulb.position.set(i*22+5,4,z);scene.add(bulb)}
+const player=new THREE.Group(),body=new THREE.Mesh(new THREE.CapsuleGeometry(.45,.9,4,8),mat(0x2456a6));body.position.y=1;player.add(body);let head=new THREE.Mesh(new THREE.SphereGeometry(.28,12,10),mat(0xd6a27c));head.position.y=1.8;player.add(head);scene.add(player);player.position.set(2,0,2);
+const car=new THREE.Group(),chassis=new THREE.Mesh(new THREE.BoxGeometry(2,.65,3.8),mat(0xd74747));chassis.position.y=.75;car.add(chassis);let cabin=new THREE.Mesh(new THREE.BoxGeometry(1.55,.75,1.8),mat(0x283d50));cabin.position.set(0,1.35,-.2);car.add(cabin);
+for(let x of [-.9,.9])for(let z of [-1.2,1.2]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.2,12),mat(0x151515));w.rotation.z=Math.PI/2;w.position.set(x,.4,z);car.add(w)}scene.add(car);car.position.set(6,0,4);car.visible=false;
+const marker=new THREE.Mesh(new THREE.TorusGeometry(2,.22,8,32),mat(0xffca42));marker.rotation.x=Math.PI/2;marker.position.set(0,.25,-38);scene.add(marker);
+let driving=false,angle=0,speed=0,missionDone=false;const keys={};let joy={x:0,y:0};
+addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');let active=false;
+function setJoy(e){let r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,l=Math.hypot(x,y),max=42;if(l>max){x=x/l*max;y=y/l*max}joy={x:x/max,y:y/max};nub.style.transform=`translate(${x}px,${y}px)`}
+stick.addEventListener('pointerdown',e=>{active=true;stick.setPointerCapture(e.pointerId);setJoy(e)});stick.addEventListener('pointermove',e=>{if(active)setJoy(e)});function end(){active=false;joy={x:0,y:0};nub.style.transform='translate(0,0)'}stick.addEventListener('pointerup',end);stick.addEventListener('pointercancel',end);
+function toast(t){let el=document.querySelector('#toast');el.textContent=t;el.style.display='block';setTimeout(()=>el.style.display='none',2200)}
+document.querySelector('#carbtn').onclick=()=>{if(!driving&&player.position.distanceTo(car.position)<5){driving=true;player.visible=false;car.visible=true;toast('Você entrou no carro!')}else if(driving){driving=false;player.position.copy(car.position);player.visible=true;car.visible=false;speed=0;toast('Você saiu do carro.')}else toast('Chegue perto do carro para entrar.')};
+document.querySelector('#action').onclick=()=>{if(!driving&&player.position.distanceTo(marker.position)<5&&!missionDone){missionDone=true;marker.visible=false;document.querySelector('#mission').textContent='MISSÃO CONCLUÍDA: boa exploração! +$500';document.querySelector('#stats').innerHTML='DINHEIRO: $3.000<br>VELOCIDADE: <span id="speed">0</span> km/h';toast('Missão concluída! +$500')}else toast('Explore a cidade e procure o marcador dourado.')};
+function update(dt){let obj=driving?car:player,forward=(keys.w||keys.arrowup?-1:0)+(keys.s||keys.arrowdown?1:0)-joy.y,turn=(keys.a||keys.arrowleft?-1:0)+(keys.d||keys.arrowright?1:0)+joy.x;
+if(driving){speed+=(forward*24-speed*1.8)*dt;speed=Math.max(-10,Math.min(32,speed));angle+=turn*dt*(1.2+Math.abs(speed)*.035);car.rotation.y=angle;car.position.x-=Math.sin(angle)*speed*dt;car.position.z-=Math.cos(angle)*speed*dt}
+else if(Math.abs(forward)>.05||Math.abs(turn)>.05){angle+=turn*dt*2.4;player.rotation.y=angle;player.position.x-=Math.sin(angle)*forward*dt*8;player.position.z-=Math.cos(angle)*forward*dt*8}
+obj.position.x=Math.max(-103,Math.min(103,obj.position.x));obj.position.z=Math.max(-103,Math.min(103,obj.position.z));
+let target=obj.position.clone().add(new THREE.Vector3(Math.sin(angle)*10,7,Math.cos(angle)*10));camera.position.lerp(target,.09);camera.lookAt(obj.position.x,obj.position.y+1,obj.position.z);marker.rotation.z+=dt*1.3;let s=document.querySelector('#speed');if(s)s.textContent=Math.round(Math.abs(speed)*4)}
+let last=performance.now();function loop(now){let dt=Math.min((now-last)/1000,.04);last=now;update(dt);renderer.render(scene,camera);requestAnimationFrame(loop)}requestAnimationFrame(loop);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});toast('Bem-vindo à cidade! Encontre o marcador dourado.')})();
+</script></body></html>
